@@ -1,35 +1,50 @@
-### DeepSec: VSCode 代码审计 Agent（CrewAI 本地）
+# DeepSec（LangChain.js + LangGraph.js）
 
-- **执行方式**：纯本地。Python CLI（CrewAI）通过 VSCode 扩展以子进程调用。
-- **客户端**：VSCode 扩展，支持审计当前文件/选区，面板展示结果。
+一个使用 VSCode 官方脚手架初始化、以 TypeScript 开发的安全审计与编码助手扩展。核心能力采用原生 `fetch` + 最小 LangGraph 流水线（可选对接 OpenAI 兼容接口），无需 Python 服务。
 
-#### 快速开始
-1) 安装 Python 依赖
+## 功能
+- 审计当前文件的潜在安全问题（本地正则启发式 + 可选 LLM 分析）
+- 导出 SARIF 报告
+- 在 VSCode Secret Storage 中安全保存 API Key
+- 代码选择区域一键替换修复片段
+
+## 环境要求
+- VSCode ≥ 1.104
+- Node.js ≥ 18
+- 可选：OpenAI 兼容 Base URL 与 API Key（若仅使用本地正则，可不配置）
+
+## 快速开始
+1) 安装依赖
 ```bash
-cd service
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-2) 启动 VSCode 扩展
-```bash
-cd vscode-extension
 npm install
-npm run watch
-# F5 启动 Extension Development Host
 ```
-
-3) 在 VSCode 中配置
-- 命令面板运行：`DeepSec: Set LLM API Key`
-- 设置：`DeepSec.pythonPath`、`DeepSec.cliPath`、`DeepSec.llm.baseUrl`、`DeepSec.llm.model`
-
-#### API 示例
+2) 编译
 ```bash
-curl -X POST http://localhost:8000/audit \
-  -H 'Content-Type: application/json' \
-  -d '{"language":"python","code":"import hashlib\nprint(hashlib.md5(b\"x\").hexdigest())"}'
+npm run compile
+```
+3) 在 VSCode 中 F5 启动调试，会打开新的窗口加载本扩展。
+
+## 配置项
+- `DeepSec.llm.baseUrl`：OpenAI 兼容接口 Base URL（默认 `https://api.openai.com/v1`）
+- `DeepSec.llm.model`：模型名称（默认 `gpt-4o-mini`）
+
+在命令面板执行 “DeepSec: Set LLM API Key” 以保存密钥。
+
+## 常用命令
+- `DeepSec: Audit Current File`：审计当前文件
+- `DeepSec: Export SARIF`：导出 SARIF
+- `DeepSec: Set LLM API Key`：设置密钥
+- `DeepSec: Apply Suggested Fix (Selection)`：将选中区域替换为修复片段
+
+## 代码结构
+- `src/extension.ts`：扩展入口，包含最小 LangGraph 流水线与命令注册
+- 产物输出目录：`out/`
+
+## 打包发布
+```bash
+npm run vscode:prepublish
+npx @vscode/vsce package
 ```
 
-#### 注意
-- 未配置 `LLM_API_KEY` 时，服务端仅执行正则初筛。
-- 建议将你的模型服务暴露为 OpenAI 兼容 API（自定义 baseUrl、apiKey、model）。
+## 许可证
+MIT
