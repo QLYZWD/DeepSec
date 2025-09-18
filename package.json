@@ -10,6 +10,7 @@
     "Other"
   ],
   "activationEvents": [
+    "onStartupFinished",
     "onView:deepsec.findingsView",
     "onView:deepsec.chatView",
     "onCommand:deepsec.auditFile",
