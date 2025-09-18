@@ -10,17 +10,42 @@
     "Other"
   ],
   "activationEvents": [
+    "onView:deepsec.findingsView",
+    "onView:deepsec.chatView",
     "onCommand:deepsec.auditFile",
     "onCommand:deepsec.setApiKey",
+    "onCommand:deepsec.openSettings",
     "onCommand:deepsec.exportSarif",
     "onCommand:deepsec.reviewFindings",
     "onCommand:deepsec.applyFix"
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "deepsec",
+          "title": "DeepSec",
+          "icon": "media/deepsec.svg"
+        }
+      ]
+    },
+    "views": {
+      "deepsec": [
+        {
+          "id": "deepsec.findingsView",
+          "name": "Findings"
+        },
+        {
+          "id": "deepsec.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
     "commands": [
       { "command": "deepsec.auditFile", "title": "DeepSec: Audit Current File" },
       { "command": "deepsec.setApiKey", "title": "DeepSec: Set LLM API Key" },
+      { "command": "deepsec.openSettings", "title": "DeepSec: Open Settings" },
       { "command": "deepsec.exportSarif", "title": "DeepSec: Export SARIF" },
       { "command": "deepsec.reviewFindings", "title": "DeepSec: Review Findings" },
       { "command": "deepsec.applyFix", "title": "DeepSec: Apply Suggested Fix (Selection)" }
@@ -29,15 +54,25 @@
       "type": "object",
       "title": "DeepSec",
       "properties": {
+        "DeepSec.enableLLM": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 LLM 分析（关闭则仅使用本地正则规则）"
+        },
         "DeepSec.llm.baseUrl": {
           "type": "string",
           "default": "https://api.openai.com/v1",
-          "description": "OpenAI-compatible base URL"
+          "description": "OpenAI 兼容的 Base URL"
         },
         "DeepSec.llm.model": {
           "type": "string",
           "default": "gpt-4o-mini",
-          "description": "Model name"
+          "description": "模型名称"
+        },
+        "DeepSec.request.timeoutMs": {
+          "type": "number",
+          "default": 60000,
+          "description": "LLM 请求超时时间（毫秒）"
         }
       }
     }
